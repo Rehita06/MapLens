@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="MapLens helps people explore OpenStreetMap places and understand which information is recorded or missing.">
+<title>MapLens | Explore places with clarity</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="src/style.css">
+</head>
+<body>
+<noscript><p class="wrap">MapLens needs JavaScript to search and show the map.</p></noscript>
+<header><div class="wrap nav">
+<a class="brand" href="#"><span class="brand-mark">M</span>MapLens</a>
+<nav class="navlinks"><a href="#explore">Explore</a><a href="#how">How it works</a><a href="#about">About</a></nav>
+<a class="navcta" href="#explore">Explore places ↗</a>
+</div></header>
+<main>
+<section class="wrap hero">
+<div><span class="pill"><span class="dot"></span>A clearer way to explore places</span>
+<h1>Discover places.<br><em>Know what's missing.</em></h1>
+<p class="lead">Explore places using OpenStreetMap and see which details are available, which are not recorded, and what could make a location more useful for everyone.</p>
+<div class="actions"><a class="btn btn-primary" href="#explore">Start exploring <span>→</span></a><a class="btn btn-secondary" href="#how">Learn how it works</a></div>
+<div class="trust"><span>✓ Open map data</span><span>✓ Community-focused</span><span>✓ Simple to use</span></div></div>
+<div class="map-art" aria-label="Decorative map illustration"><div class="water"></div><div class="road r1"></div><div class="road r2"></div><div class="road r3"></div><div class="park p1"></div><div class="park p2"></div><div class="pin pin1">☕ Café</div><div class="pin pin2">🏥 Hospital</div><div class="pin pin3">📍 Local place</div><div class="insight"><span class="check">✓</span><div><b>Place details</b><small>Explore recorded information</small></div></div></div>
+</section>
+<section class="wrap strip" id="about"><article><span class="num">01</span><div><h3>Explore</h3><p>Find places by name or location.</p></div></article><article><span class="num">02</span><div><h3>Understand</h3><p>See the information recorded for a place.</p></div></article><article><span class="num">03</span><div><h3>Contribute</h3><p>Record a suggestion for attention.</p></div></article></section>
+<section class="wrap content" id="explore">
+<div class="heading"><span class="eyebrow">YOUR NEXT DISCOVERY</span><h2>Explore your surroundings</h2><p>Search for a place and inspect the details available in OpenStreetMap.</p></div>
+<form class="search" id="searchForm"><span class="glass">⌕</span><input id="searchInput" name="query" type="search" placeholder="Try Bengaluru, a café, a park..." minlength="2" maxlength="120" required aria-label="Search for a place"><button id="searchButton" type="submit">Search places →</button></form>
+<p class="hint">Try a city, street, landmark, restaurant, or other place.</p>
+<div class="filterline"><strong>Explore by type</strong><div class="filters" role="group" aria-label="Filter places"><button type="button" class="filter active" data-category="all" aria-pressed="true">All places</button><button type="button" class="filter" data-category="food" aria-pressed="false">🍽 Food</button><button type="button" class="filter" data-category="health" aria-pressed="false">✚ Health</button><button type="button" class="filter" data-category="education" aria-pressed="false">🎓 Education</button><button type="button" class="filter" data-category="outdoors" aria-pressed="false">🌳 Outdoors</button></div></div>
+<div id="status" class="status" role="status" aria-live="polite" hidden></div>
+<div id="loading" class="loading" hidden><div class="spinner"></div><p>Looking for places...</p></div>
+<div id="empty" class="empty"><div class="emptyicon">⌕</div><h3>Your next place is waiting</h3><p>Search above to discover places and inspect their recorded details.</p></div>
+<div id="nearby" class="nearby" hidden><span id="nearbyText"></span><button type="button" class="btn btn-primary" id="nearbyButton">Search nearby</button></div>
+<div id="map" class="map" role="region" aria-label="Map of the places found"></div>
+<div class="layout">
+<section class="panel"><div class="panelhead"><div><h3>Search results</h3><p id="resultsCount">No places loaded yet</p></div><span class="badge" id="resultsBadge">0 places</span></div><div class="results" id="results"></div><div class="noresults" id="noResults" hidden><h3>No matching places</h3><p>Try another search or choose a different category.</p></div></section>
+<aside class="panel details"><div class="detailtop"><span class="eyebrow">PLACE INSIGHTS</span><span>⌖</span></div><div class="placeholder" id="placeholder"><div class="bigpin">📍</div><h3>Choose a place</h3><p>Select a result to see its recorded information and identify details that are not currently available.</p></div>
+<div id="details" hidden><span class="type" id="placeCategory">Place</span><h3 id="placeName">Place name</h3><p class="address" id="placeAddress"></p><div class="scorebox"><div class="scorehead"><span>Information overview</span><span id="score">—</span></div><div class="track" role="progressbar" aria-label="Checklist completeness" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progress"><div class="bar" id="bar"></div></div><p id="scoreSummary"></p></div><div class="fieldsection"><h4>Available details</h4><div class="chips" id="available"></div></div><div class="fieldsection"><h4>Details not recorded</h4><div class="chips" id="missing"></div></div><button class="reportbtn" id="reportButton" type="button">Suggest a correction <span>→</span></button><a class="osmlink" id="osmLink" href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">View on OpenStreetMap ↗</a></div>
+</aside></div>
+</section>
+<section class="how" id="how"><div class="wrap"><div class="heading center"><span class="eyebrow">SIMPLE BY DESIGN</span><h2>Better awareness, one place at a time</h2><p>MapLens makes it easier to understand the information behind a mapped location.</p></div><div class="cards"><article class="howcard"><div class="howicon">⌕</div><small>STEP 01</small><h3>Search a place</h3><p>Enter a location or place name to retrieve matching OpenStreetMap records.</p></article><article class="howcard"><div class="howicon">◫</div><small>STEP 02</small><h3>Review its details</h3><p>Inspect available fields and see which common details are not recorded in the result.</p></article><article class="howcard"><div class="howicon">↗</div><small>STEP 03</small><h3>Share a suggestion</h3><p>Record a suggestion that may help identify information needing community attention.</p></article></div></div></section>
+<section class="reportsection" id="reportSection"><div class="wrap reportcard"><div class="reportcopy"><span class="eyebrow">COMMUNITY INPUT</span><h2>Notice something missing?</h2><p>Share a suggestion about a place. Suggestions are saved in this browser only. To correct the map for everyone, use “View on OpenStreetMap” and edit the place there.</p><div id="savedReports" class="saved"></div></div><form class="reportform" id="reportForm"><div class="field"><label for="reportPlace">Place name</label><input id="reportPlace" name="place" placeholder="Enter the place name" minlength="2" maxlength="120" required></div><div class="field"><label for="reportType">What needs attention?</label><select id="reportType" name="type" required><option value="">Choose a suggestion type</option><option value="Opening hours">Opening hours</option><option value="Contact information">Contact information</option><option value="Accessibility">Accessibility</option><option value="Address or location">Address or location</option><option value="Other information">Other information</option></select></div><div class="field"><label for="reportDescription">Describe the suggestion</label><textarea id="reportDescription" name="description" rows="4" minlength="10" maxlength="1000" placeholder="Explain what information may be missing..." required></textarea><small>Please include enough detail to explain the suggestion.</small></div><button class="btn btn-primary" type="submit">Save suggestion →</button><div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div></form></div></section>
+</main>
+<footer><div class="wrap"><div class="footmain"><a class="brand" href="#"><span class="brand-mark">M</span>MapLens</a><p>Explore places with more clarity.</p></div><div class="footbottom"><p>© <span id="year"></span> MapLens</p><p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap contributors</a></p></div></div></footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

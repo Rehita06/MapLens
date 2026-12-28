@@ -1,55 +1,53 @@
+import { fromNominatim, fromOverpass, hasLocation, overpassTypes } from "./places.js";
 
-const NOMINATIM_URL =
-  "https://nominatim.openstreetmap.org/search";
+const NOMINATIM_URL = "https://nominatim.openstreetmap.org/search";
+const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
+export const NEARBY_METRES = 1500;
+
+async function getJson(url, options) {
+  let response;
+  try {
+    response = await fetch(url, { ...options, signal: AbortSignal.timeout(25000) });
+  } catch (error) {
+    throw new Error(error.name === "TimeoutError"
+      ? "The map service took too long to answer. Please try again."
+      : "Could not reach the map service. Check your internet connection and try again.");
+  }
+  if (response.status === 429 || response.status === 504) {
+    throw new Error("The map service is busy. Please wait a moment and try again.");
+  }
+  if (!response.ok) throw new Error(`The map service returned an error (${response.status}). Please try again later.`);
+  try {
+    return await response.json();
+  } catch {
+    throw new Error("The map service returned an unexpected response.");
+  }
+}
 
 export async function searchPlaces(query) {
-  const cleanedQuery = query.trim();
-
-  if (cleanedQuery.length < 2) {
-    throw new Error("Please enter at least 2 characters.");
-  }
-
   const params = new URLSearchParams({
-    q: cleanedQuery,
-    format: "jsonv2",
-    addressdetails: "1",
-    namedetails: "1",
-    extratags: "1",
-    limit: "12"
+    q: query, format: "jsonv2", addressdetails: "1", namedetails: "1", extratags: "1", limit: "12"
   });
+  const data = await getJson(`${NOMINATIM_URL}?${params}`);
+  if (!Array.isArray(data)) throw new Error("The map service returned an unexpected response.");
+  return data.map(fromNominatim).filter(hasLocation);
+}
 
-  const response = await fetch(`${NOMINATIM_URL}?${params.toString()}`);
+export function nearbyQuery(category, { lat, lon }) {
+  const types = `^(${overpassTypes(category).join("|")})$`;
+  const area = `(around:${NEARBY_METRES},${lat},${lon})`;
+  const parts = ["amenity", "healthcare", "leisure", "shop", "tourism", "natural", "landuse"]
+    .map(key => `nwr["name"]["${key}"~"${types}"]${area};`).join("");
+  return `[out:json][timeout:20];(${parts});out center 40;`;
+}
 
-  if (!response.ok) {
-    throw new Error(
-      `The place search service returned an error (${response.status}). Please try again later.`
-    );
-  }
-
-  const data = await response.json();
-
-  if (!Array.isArray(data)) {
-    throw new Error("The search service returned an unexpected response.");
-  }
-
-  return data.map((item) => ({
-    id: `${item.osm_type || "place"}-${item.osm_id || item.place_id}`,
-    osmType: item.osm_type || "",
-    osmId: item.osm_id || "",
-    name:
-      item.name ||
-      item.namedetails?.name ||
-      item.display_name?.split(",")[0] ||
-      "Unnamed place",
-    address: item.display_name || "Address not available",
-    category: item.category || item.class || "place",
-    type: item.type || "unknown",
-    lat: item.lat,
-    lon: item.lon,
-    tags: {
-      ...(item.extratags || {}),
-      ...(item.namedetails || {})
-    },
-    raw: item
-  }));
+export async function searchNearby(category, origin) {
+  const data = await getJson(OVERPASS_URL, {
+    method: "POST",
+    body: new URLSearchParams({ data: nearbyQuery(category, origin) })
+  });
+  if (!Array.isArray(data?.elements)) throw new Error("The map service returned an unexpected response.");
+  // Overpass reports its own timeout inside a successful reply.
+  if (!data.elements.length && data.remark) throw new Error("The map service is busy. Please wait a moment and try again.");
+  return data.elements.map(fromOverpass).filter(hasLocation);
 }

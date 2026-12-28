@@ -1,61 +1,31 @@
-
-const STORAGE_KEY = "maplens-community-reports";
-
-export function saveReport(report) {
-  const place = String(report.place || "").trim();
-  const type = String(report.type || "").trim();
-  const description = String(report.description || "").trim();
-
-  if (place.length < 2) {
-    throw new Error("Enter a place name with at least 2 characters.");
-  }
-
-  if (!type) {
-    throw new Error("Please choose a suggestion type.");
-  }
-
-  if (description.length < 10) {
-    throw new Error("Please describe your suggestion in at least 10 characters.");
-  }
-
-  let reports = [];
-
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    reports = stored ? JSON.parse(stored) : [];
-
-    if (!Array.isArray(reports)) {
-      reports = [];
-    }
-  } catch {
-    throw new Error("Saved reports could not be read. Please check browser storage.");
-  }
-
-  const newReport = {
-    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
-    place,
-    type,
-    description,
-    createdAt: new Date().toISOString()
-  };
-
-  reports.push(newReport);
-
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
-  } catch {
-    throw new Error("Your report could not be saved in this browser.");
-  }
-
-  return newReport;
-}
+const STORAGE_KEY = "maplens-reports";
 
 export function getReports() {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    const reports = stored ? JSON.parse(stored) : [];
+    const reports = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     return Array.isArray(reports) ? reports : [];
   } catch {
     return [];
   }
+}
+
+function store(reports) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(reports));
+  } catch {
+    throw new Error("Could not save. Your browser may have local storage disabled.");
+  }
+}
+
+export function saveReport({ place, type, description }) {
+  const report = { place: place.trim(), type, description: description.trim(), createdAt: new Date().toISOString() };
+  if (report.place.length < 2) throw new Error("Enter a place name with at least 2 characters.");
+  if (!report.type) throw new Error("Choose a suggestion type.");
+  if (report.description.length < 10) throw new Error("Describe your suggestion in at least 10 characters.");
+  store([...getReports(), report]);
+  return report;
+}
+
+export function deleteReport(index) {
+  store(getReports().filter((_, i) => i !== index));
 }
